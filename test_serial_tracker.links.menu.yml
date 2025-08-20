@@ -1,0 +1,12 @@
+#smtp.config:
+#  title: SMTP Authentication Support
+#  route_name: smtp.config
+#  parent: system.admin_config_system
+#  description: 'Allow for site emails to be sent through an SMTP server of your choice.'
+#  weight: -20
+serial.admin:
+  title: 'Serial config form'
+  description: 'Serial config form'
+  parent: system.admin_config_development
+  route_name: inv_serial_tracker.serial_inquiry_config
+  weight: 10

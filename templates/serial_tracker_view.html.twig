@@ -1,0 +1,164 @@
+{{ attach_library("inv_serial_tracker/serial_inquiry") }}
+
+<div class="serial-serach-section-wrapper col-12 col-md-12 col-lg-6 offset-md-2 offset-lg-3">
+    <div class="col-12 px-0">
+        {{ serial_inquiry_form }}
+    </div> 
+    {% if db_connection is not empty or onbase_err is not empty %}
+        <hr class="my-3">
+        {% set block_id = drupal_config('inv_serial_tracker.SerialEnquiryConfig', 'genric_error_msg') %}
+        <div class="med-arial">
+            <br>
+            <span class="error" style="font-weight: bold; color: black;">{{ drupal_entity('block_content', block_id) }}</span>
+        </div>
+    {% endif %}
+    {% if serial_number is not empty %}
+        {% if (serial_inquiry_result is empty) and (db_connection is empty ) and (onbase_err is empty) %}
+            <hr class="my-3">
+            <div class="med-arial">
+                {% set block_id = is_old_serial ?  drupal_config('inv_serial_tracker.SerialEnquiryConfig', 'no_result_after_blockid') : drupal_config('inv_serial_tracker.SerialEnquiryConfig', 'no_result_before_blockid') %}
+                {{ drupal_entity('block_content', block_id) }}
+            </div>
+        {%  else %}
+            <hr class="my-3">
+            {% if is_old_serial %}
+                <div class="row">
+                    {% if flag_details_page %}
+                        <div id="ShipToAddress" class="col-6 sml-arial">
+                            <span class="med-arial">SHIPPED TO:</span>
+                            <div class="sm-arial">
+                                <p>{{ order_detials.CUSTOMER_NAME }}</p>
+                                <p>{{ order_detials.ADDRESS_1 }} </p>
+                                <p>{{ order_detials.ADDRESS_2 }}, {{ order_detials.ADDRESS_3 }} {{ order_detials.ADDRESS_4 }}</p>     
+                            </div>
+                        </div>
+                        <div class="col-6 sml-arial" id="ShipDate">
+                            <span class="med-arial">INVOICE DATE:</span>
+                            <div>
+                                <span class="sml-bold-arial">{{ order_detials.INV_DATE_SHIPPED }}</span>
+                                <br />
+                                <br />
+                            </div>    
+                        </div>
+                        <div class="med-arial col-12 mt-2 sml-arial" style="display: inline-block">
+                            {{ drupal_entity('block_content', drupal_config('inv_serial_tracker.SerialEnquiryConfig', 'details_page_headiing_text')) }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-12 px-0">
+                    <table class="table table-bordered table-hover NewTable">
+                        <thead>
+                            <tr>
+                                {% if not flag_details_page %} 
+                                    <th>Serial Number</th> 
+                                    {% endif %}
+                                <th>Model/Catalog Number</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>  
+
+                        <tbody>
+                            {% for serial_inquiry in serial_inquiry_result %}
+                                <tr class="{{ loop.index%2 == 0 ? 'NewTableDarkRow' : 'NewTableLightRow'}}">
+                                    {% if not flag_details_page %}
+                                        <td>
+                                            <a href="{{ path('inv_serial_tracker.serial_inquiry', {'serialNumber': (serial_number | ssl_enocde), 's_no': (serial_inquiry.INV_ORIG_MODEL_SERIAL_NBR | ssl_enocde), 'sLineNumber': (serial_inquiry.INV_LINE_NBR | ssl_enocde), 'oldSerialTracking': 'old', 'action': 'search' }) }}">
+                                                {{ serial_inquiry.INV_ORIG_MODEL_SERIAL_NBR }}
+                                            </a>
+                                        </td>
+                                    {% endif %}
+
+                                    {% if serial_inquiry.INV_MODEL_NBR %}
+                                        <td>{{ serial_inquiry.INV_MODEL_NBR }}</td>
+                                    {% endif %}
+                                    {% if serial_inquiry.INV_MODEL_DESC %}
+                                        <td>{{ serial_inquiry.INV_MODEL_DESC }}</td>
+                                    {% endif %}
+                                </tr> 
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+
+            {% else  %}
+                {% set dom_items = [] %}
+                {% if flag_details_page %}
+                    {% set dom_items = dom_items | merge([serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM]) %}
+                    {% if serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM is iterable %}
+                        {% set dom_items = serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM %}
+                    {% else %}
+                        {% set dom_items = dom_items | merge([serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM]) %}
+                    {% endif %}
+                {% else %}
+                    {% if serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM is iterable %}
+                        {% set dom_items = dom_items | merge([serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM[0]]) %}
+                    {% else %}
+                        {% set dom_items = dom_items | merge([serial_inquiry_result.DOCUMENT_LINES.DOCUMENT_LINES_ITEM]) %}
+                    {% endif %}
+                {% endif %}
+
+                <div class="row">
+                    {% if flag_details_page %}
+                        <div id="ShipToAddress" class="col-6 text-center sm-arial">
+                            <span class="med-arial">SHIPPED TO:</span>
+                            <div class="sm-arial">
+                                <p>{{ serial_inquiry_result.SHIP_TO_CUSTOMER_NAME }}</p>
+                                <p>{{ serial_inquiry_result.SHIP_TO_ADDRESS1 }} </p>
+                                <p>{{ serial_inquiry_result.SHIP_TO_CITY }}, {{ serial_inquiry_result.SHIP_TO_STATE }} {{ serial_inquiry_result.SHIP_TO_POSTAL_CODE }}</p>                       
+                            </div>
+                        </div>
+                        <div class="col-6 text-center" id="ShipDate">
+                            <span class="med-arial">INVOICE DATE:</span>
+                            <div>
+                                <span class="sml-bold-arial">{{ serial_inquiry_result.DATE_SHIPPED }}</span>
+                                <br />
+                                <br />
+                                {% if serial_inquiry_result.SHIP_TO_CONTACT_INFO is not empty and "" != serial_inquiry_result.SHIP_TO_CONTACT_INFO %}
+                                    <span class="lrg-arial">
+                                        Ph: {{ serial_inquiry_result.SHIP_TO_CONTACT_INFO }}
+                                    </span>
+                                {% endif %}
+                            </div>    
+                        </div>
+                        <div class="med-arial col-12 mt-2 my-2" style="display: inline-block">
+                            {{ drupal_entity('block_content', drupal_config('inv_serial_tracker.SerialEnquiryConfig', 'details_page_headiing_text')) }}
+                        </div>
+                    {% endif %}
+                    {% if (db_connection is empty ) and (onbase_err is empty) %}
+                        <div class="col-12">
+                            <table class="table table-bordered table-hover NewTable">
+                                <thead>
+                                    <tr>
+                                        {% if not flag_details_page %} <th>Serial Number</th> {% endif %}
+                                        <th>Model/Catalog Number</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dom_item in dom_items if dom_item.TOP_LINE_NUMBER == "1" %}
+                                        <tr class="{{ loop.index%2 == 0 ? 'NewTableDarkRow' : 'NewTableLightRow' }}">
+                                            {% if not flag_details_page %}
+                                                <td>
+                                                    <a href="{{ path('inv_serial_tracker.serial_inquiry', {'serialNumber': (serial_number | ssl_enocde), 'DocID' : DocID}) }}">
+                                                        {{ serial_number }}
+                                                    </a>
+                                                </td>
+                                            {% endif %}
+                                            {% if dom_item.ITEM_NUMBER %}
+                                                <td>{{ dom_item.ITEM_NUMBER }}</td>
+                                            {% endif %}
+                                            {% if dom_item.DESCRIPTION %}
+                                                <td>{{ dom_item.DESCRIPTION }}</td>
+                                            {% endif %}
+                                        </tr> 
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</div>

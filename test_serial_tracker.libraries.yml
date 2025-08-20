@@ -1,0 +1,12 @@
+serial_inquiry:
+    version: 1.x
+    css:
+        theme:
+            style/style.css: {}
+    js:
+        script/formValidation.js: {}
+        script/validation.js: {}
+    dependencies:
+        - core/drupal
+        - core/jquery
+        - core/drupalSettings

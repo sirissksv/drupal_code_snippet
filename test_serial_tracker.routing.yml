@@ -1,0 +1,23 @@
+inv_serial_tracker.serial_inquiry:
+  path: '/serial-inquiry' 
+  defaults: 
+    _controller: '\Drupal\inv_serial_tracker\Controller\SerialInquiryController::LoadSerialInquiry' 
+    _title: 'Invacare Corporation - Serial Number Tracking'
+  requirements: 
+    _permission: 'access content'
+#  options:
+#    no_cache: 'TRUE'
+inv_serial_tracker.serial_inquiry_config:
+  path: '/admin/config/serial-inquiry-config-form' 
+  defaults: 
+    _form: '\Drupal\inv_serial_tracker\Form\SerialEnquiryConfigForm' 
+    _title: 'Serial Tracking Config Form'
+  requirements: 
+    _permission: 'access content' 
+inv_serial_tracker.serial_ajax_inquiry:
+  path: '/get-encode' 
+  defaults: 
+    _controller: '\Drupal\inv_serial_tracker\Controller\EncyptionController::strEnocde' 
+    _title: 'Invacare Corporation - encyption'
+  requirements: 
+    _permission: 'access content'

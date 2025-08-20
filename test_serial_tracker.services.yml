@@ -1,0 +1,18 @@
+services:
+  inv_serial_tracker.onbase:
+    class: Drupal\inv_serial_tracker\Service\OnBaseService
+    arguments: ['@config.factory','@logger.factory']
+
+  inv_serial_tracker.ebs:
+    class: Drupal\inv_serial_tracker\Service\EbsService
+    arguments: ['@config.factory']
+    
+  inv_serial_tracker.encryption:
+    class: Drupal\inv_serial_tracker\Service\EncryptionService
+    arguments: ['@config.factory']
+    
+  inv_serial_tracker.twig_encryption:
+    class: Drupal\inv_serial_tracker\Twig\TwigExtension
+    tags:
+      - { name: twig.extension }
+

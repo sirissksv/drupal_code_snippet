@@ -1,0 +1,7 @@
+url: 'http://test.no.ivc/AppServer/service.asmx/Execute'
+onbase_username: test
+onbase_password: test
+onbase_data_source: test
+ebs_db_string: ''
+ebs_username: test
+ebs_password: test

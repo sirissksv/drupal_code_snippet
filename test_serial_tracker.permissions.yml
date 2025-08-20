@@ -1,0 +1,4 @@
+#administer inv_serial_tracker module:
+#  title: 'Administer SMTP Authentication Support module'
+#  description: 'Perform administration tasks for SMTP Authentication Support module.'
+#  restrict access: true
